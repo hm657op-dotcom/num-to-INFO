@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML to AAB / APK converter · web wrapper studio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .converter-card {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 48px;
+            padding: 32px;
+            box-shadow: 0 30px 50px -20px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.08);
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(130deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h1 span {
+            font-size: 1rem;
+            background: #1e2b42;
+            color: #94a3b8;
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            border: 1px solid #334155;
+        }
+        .sub {
+            color: #94a3b8;
+            margin-bottom: 32px;
+            font-size: 1.1rem;
+            border-left: 3px solid #3b82f6;
+            padding-left: 20px;
+        }
+        .editor-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .html-area {
+            flex: 2;
+            min-width: 300px;
+            background: #0b1120;
+            border-radius: 32px;
+            border: 1px solid #334155;
+            overflow: hidden;
+            box-shadow: 0 20px 30px -10px #020617;
+        }
+        .html-header {
+            background: #1e2a3a;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+        }
+        .html-header label {
+            color: #e2e8f0;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .html-header label i {
+            color: #f97316;
+        }
+        .reset-btn {
+            background: #2d3b4f;
+            border: none;
+            color: #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #475569;
+        }
+        .reset-btn:hover {
+            background: #3b4b62;
+            color: white;
+        }
+        textarea {
+            width: 100%;
+            min-height: 380px;
+            background: #0f1825;
+            border: none;
+            padding: 22px;
+            font-family: 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            color: #e6f1ff;
+            resize: vertical;
+            line-height: 1.6;
+            outline: none;
+        }
+        textarea::placeholder {
+            color: #3f4e67;
+            font-style: italic;
+        }
+        .options-side {
+            flex: 1.2;
+            min-width: 260px;
+            background: rgba(15, 25, 40, 0.7);
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid #2a3a55;
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .app-metadata {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-row label {
+            color: #aac8ff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+        .input-row input {
+            background: #0d1422;
+            border: 1px solid #2e405b;
+            border-radius: 40px;
+            padding: 14px 18px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .input-row input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+        }
+        .input-row input::placeholder {
+            color: #3f5680;
+        }
+        .keystore-hint {
+            background: #1a2538;
+            border-radius: 18px;
+            padding: 16px;
+            font-size: 0.85rem;
+            color: #9ab3d8;
+            border: 1px dashed #3f5680;
+        }
+        .keystore-hint i {
+            color: #fbbf24;
+            font-style: normal;
+            font-weight: 600;
+        }
+        .build-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .convert-btn {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border: none;
+            border-radius: 60px;
+            padding: 18px 24px;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 12px 25px -8px #1e3a8a;
+        }
+        .convert-btn:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 18px 30px -8px #312e81;
+        }
+        .aab-only {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #cbd5e1;
+            border-radius: 60px;
+            padding: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .aab-only:hover {
+            background: #1e2d47;
+            border-color: #64748b;
+        }
+        .download-section {
+            margin-top: 32px;
+            background: #0e1a27;
+            border-radius: 30px;
+            padding: 20px 24px;
+            border: 1px solid #2e405b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+        .badge {
+            background: #1f3147;
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: #b3d0ff;
+            font-weight: 500;
+            border: 1px solid #3e5a7c;
+            box-shadow: inset 0 1px 2px #00000055;
+        }
+        .file-links {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .download-btn {
+            background: #1e2d47;
+            border: 1px solid #426280;
+            color: #cfdeff;
+            padding: 12px 26px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .download-btn:hover {
+            background: #27445f;
+            color: white;
+            border-color: #6094c0;
+        }
+        .footnote {
+            color: #5f7ea0;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            text-align: center;
+        }
+        .icon {
+            font-size: 1.3rem;
+            filter: drop-shadow(0 2px 2px black);
+        }
+    </style>
+</head>
+<body>
+
+<div class="converter-card">
+    <h1>
+        ⚡ HTML ➜ APK / AAB
+        <span>web2android</span>
+    </h1>
+    <div class="sub">paste your html code → set package → build & download signed packages (simulated conversion)</div>
+
+    <div class="editor-panel">
+        <!-- left: html editor -->
+        <div class="html-area">
+            <div class="html-header">
+                <label><i>📄</i> index.html (entry point)</label>
+                <button class="reset-btn" id="resetHtmlBtn">↺ reset demo</button>
+            </div>
+            <textarea id="htmlCode" placeholder="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;my app&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Hello from web wrapper!&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></textarea>
+        </div>
+
+        <!-- right: build config -->
+        <div class="options-side">
+            <div class="app-metadata">
+                <div class="input-row">
+                    <label>📦 package name</label>
+                    <input type="text" id="packageName" placeholder="com.example.myapp" value="com.yourcompany.awesome">
+                </div>
+                <div class="input-row">
+                    <label>🏷️ app name</label>
+                    <input type="text" id="appName" placeholder="My Web App" value="WebWrapper">
+                </div>
+                <div class="input-row">
+                    <label>🔢 version code</label>
+                    <input type="number" id="versionCode" value="1" min="1" step="1">
+                </div>
+                <div class="keystore-hint">
+                    <i>⛓️ debug keystore</i> (built-in) — all packages are signed with a universal debug key for demo. In real scenario you'd provide your own keystore.
+                </div>
+            </div>
+
+            <div class="build-actions">
+                <button class="convert-btn" id="buildApkBtn">
+                    <span class="icon">📱</span> GENERATE APK + AAB
+                </button>
+                <button class="aab-only" id="buildAabOnlyBtn">
+                    <span class="icon">📦</span> build AAB only (app bundle)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download area (dynamic) -->
+    <div class="download-section" id="downloadArea">
+        <span class="badge">✨ build artifacts</span>
+        <div class="file-links" id="fileLinks">
+            <span style="color:#64748b; padding:8px;">click generate to create downloads</span>
+        </div>
+    </div>
+    <div class="footnote">
+        ⚠️ simulated converter — produces placeholder .apk / .aab files for demonstration. your HTML is embedded in the filename.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const htmlTextarea = document.getElementById('htmlCode');
+        const packageInput = document.getElementById('packageName');
+        const appNameInput = document.getElementById('appName');
+        const versionInput = document.getElementById('versionCode');
+        const resetBtn = document.getElementById('resetHtmlBtn');
+        const buildApkBtn = document.getElementById('buildApkBtn');
+        const buildAabBtn = document.getElementById('buildAabOnlyBtn');
+        const fileLinksDiv = document.getElementById('fileLinks');
+
+        // default demo html
+        const DEMO_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my awesome PWA</title>
+    <style>
+        body { background: #0a0f1e; color: white; font-family: system-ui; display: flex; height: 100vh; align-items: center; justify-content: center; }
+        .card { background: #1e2a47; padding: 2rem; border-radius: 2rem; box-shadow: 0 20px 40px black; }
+        h1 { color: #a78bfa; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚀 from html to apk</h1>
+        <p>this is your web content running inside webview</p>
+    </div>
+</body>
+</html>`;
+
+        // set default value
+        htmlTextarea.value = DEMO_HTML;
+
+        // reset button
+        resetBtn.addEventListener('click', () => {
+            htmlTextarea.value = DEMO_HTML;
+        });
+
+        // helper: sanitize filename (remove bad chars, keep simple)
+        function sanitizeForFilename(str) {
+            return str.replace(/[^a-z0-9]/gi, '_').toLowerCase().substring(0, 30);
+        }
+
+        // helper: generate timestamp string
+        function getTimestamp() {
+            const d = new Date();
+            return `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getDate().toString().padStart(2,'0')}_${d.getHours()}.${d.getMinutes()}`;
+        }
+
+        // core function to generate download links (simulated apk/aab files)
+        function generateArtifacts(includeAab = true, includeApk = true) {
+            // read user values
+            const rawHtml = htmlTextarea.value.trim() || '<!-- empty html -->';
+            const packageRaw = packageInput.value.trim() || 'com.example.app';
+            const appName = appNameInput.value.trim() || 'WebApp';
+            const version = versionInput.value.trim() || '1';
+            
+            // create a short hash from html (just a preview, first 30 chars)
+            const htmlSnippet = rawHtml.replace(/\s+/g, ' ').substring(0, 60);
+            const htmlHash = sanitizeForFilename(appName) + '_' + getTimestamp();
+
+            // clear previous links
+            fileLinksDiv.innerHTML = '';
+
+            // helper to create a downloadable object URL with .apk or .aab content (text content describes that it's a placeholder)
+            function createDownloadLink(extension, label, extraMeta) {
+                // build fake binary-ish content: metadata + html snippet + package
+                const content = `SIMULATED_ANDROID_${extension.toUpperCase()}_FILE\n` +
+                                `package: ${packageRaw}\n` +
+                                `app-name: ${appName}\n` +
+                                `version: ${version}\n` +
+                                `generated: ${new Date().toISOString()}\n` +
+                                `--- html snapshot ---\n${rawHtml.substring(0, 400)}${rawHtml.length > 400 ? '... (truncated)' : ''}\n` +
+                                `[end of ${extension} container]\n`;
+                
+                const blob = new Blob([content], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                
+                const filename = `${sanitizeForFilename(appName)}_${packageRaw.split('.').pop()}_v${version}.${extension}`;
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                link.className = 'download-btn';
+                link.innerHTML = extension === 'apk' ? '📥 APK' : '📦 AAB';
+                
+                // add click event to revoke after download? we can keep for small demo, but better to revoke after.
+                link.addEventListener('click', (e) => {
+                    setTimeout(() => URL.revokeObjectURL(url), 100);
+                });
+                
+                // create wrapper with filename small
+                const container = document.createElement('div');
+                container.style.display = 'flex';
+                container.style.flexDirection = 'column';
+                container.appendChild(link);
+                const nameSmall = document.createElement('span');
+                nameSmall.style.fontSize = '0.7rem';
+                nameSmall.style.color = '#7f9bc0';
+                nameSmall.style.marginTop = '4px';
+                nameSmall.style.maxWidth = '140px';
+                nameSmall.textContent = filename;
+                container.appendChild(nameSmall);
+                
+                return container;
+            }
+
+            // always generate at least one file. If both false (never happen) fallback to apk
+            if (includeApk) {
+                fileLinksDiv.appendChild(createDownloadLink('apk', 'APK', {}));
+            }
+            if (includeAab) {
+                fileLinksDiv.appendChild(createDownloadLink('aab', 'AAB', {}));
+            }
+            if (!includeApk && !includeAab) {
+                // fallback
+                fileLinksDiv.appendChild(createDownloadLink('apk', 'APK', {}));
+            }
+
+            // also append a tiny note that it's a wrapper
+            const infoBadge = document.createElement('div');
+            infoBadge.style.marginLeft = 'auto';
+            infoBadge.style.display = 'flex';
+            infoBadge.style.alignItems = 'center';
+            infoBadge.style.color = '#88b0ff';
+            infoBadge.style.fontSize = '0.85rem';
+            infoBadge.innerHTML = '🔍 emulated build<br><span style="font-size:0.7rem;">(html embedded)</span>';
+            fileLinksDiv.appendChild(infoBadge);
+        }
+
+        // event listeners
+        buildApkBtn.addEventListener('click', () => {
+            generateArtifacts(true, true);   // both aab and apk
+        });
+
+        buildAabBtn.addEventListener('click', () => {
+            generateArtifacts(true, false);  // only aab
+        });
+
+        // optional: generate nothing on page load, just placeholder
+        // but we can show placeholder text
+        // already present in html
+    })();
+</script>
+
+<!-- inject a small style for any additional dynamic items -->
+<style>
+    #fileLinks {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+    }
+    /* make reset btn more consistent */
+    .reset-btn {
+        font-family: inherit;
+    }
+    /* scrollbar for textarea */
+    textarea::-webkit-scrollbar {
+        width: 10px;
+        background: #0b1423;
+    }
+    textarea::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 20px;
+        border: 2px solid #0b1423;
+    }
+</style>
+</body>
+</html>
